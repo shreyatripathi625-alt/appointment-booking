@@ -1,16 +1,47 @@
 import { useState, useEffect } from 'react';
 import API from '../services/api';
 import BookAppointment from './BookAppointment';
+import ReviewModal from './ReviewModal';
+
+const Stars = ({ value }) => {
+  const rounded = Math.round(value || 0);
+  return (
+    <span className="stars">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span key={n} className={n <= rounded ? 'star filled' : 'star'}>★</span>
+      ))}
+    </span>
+  );
+};
 
 const DoctorList = () => {
   const [doctors, setDoctors] = useState([]);
   const [search, setSearch] = useState('');
   const [selectedDoctor, setSelectedDoctor] = useState(null);
+  const [reviewDoctor, setReviewDoctor] = useState(null);
+  const [ratings, setRatings] = useState({});
+  const [expandedReviews, setExpandedReviews] = useState(null);
+
+  const fetchRatings = async (doctorList) => {
+    const entries = await Promise.all(
+      doctorList.map(async (doc) => {
+        const userId = doc.user?._id || doc.user;
+        try {
+          const { data } = await API.get(`/reviews/doctor/${userId}`);
+          return [doc._id, data];
+        } catch (err) {
+          return [doc._id, null];
+        }
+      })
+    );
+    setRatings(Object.fromEntries(entries));
+  };
 
   const fetchDoctors = async (query = '') => {
     try {
       const { data } = await API.get(`/doctors/all?specialization=${query}`);
       setDoctors(data);
+      fetchRatings(data);
     } catch (err) {
       alert('Doctors load karne me error aaya');
     }
@@ -27,6 +58,16 @@ const DoctorList = () => {
 
   const getInitials = (name = '') =>
     name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+  const refreshRatingFor = async (doc) => {
+    const userId = doc.user?._id || doc.user;
+    try {
+      const { data } = await API.get(`/reviews/doctor/${userId}`);
+      setRatings((prev) => ({ ...prev, [doc._id]: data }));
+    } catch (err) {
+      // ignore
+    }
+  };
 
   return (
     <div>
@@ -88,9 +129,53 @@ const DoctorList = () => {
                   <span><strong>{doc.experienceYears}</strong> yrs exp</span>
                   <span><strong>₹{doc.fees}</strong> fee</span>
                 </div>
+
+                <div className="rating-row">
+                  {ratings[doc._id] && ratings[doc._id].totalReviews > 0 ? (
+                    <>
+                      <Stars value={ratings[doc._id].avgRating} />
+                      <span className="rating-text">
+                        {ratings[doc._id].avgRating} ({ratings[doc._id].totalReviews})
+                      </span>
+                    </>
+                  ) : (
+                    <span className="rating-text muted">No reviews yet</span>
+                  )}
+                </div>
+
                 <button className="book-btn" onClick={() => setSelectedDoctor(doc)}>
                   Book Appointment
                 </button>
+
+                <div className="card-links">
+                  <button className="link-btn" onClick={() => setReviewDoctor(doc)}>
+                    Write a review
+                  </button>
+                  {ratings[doc._id] && ratings[doc._id].totalReviews > 0 && (
+                    <button
+                      className="link-btn"
+                      onClick={() =>
+                        setExpandedReviews(expandedReviews === doc._id ? null : doc._id)
+                      }
+                    >
+                      {expandedReviews === doc._id ? 'Hide reviews' : 'See reviews'}
+                    </button>
+                  )}
+                </div>
+
+                {expandedReviews === doc._id && ratings[doc._id] && (
+                  <div className="reviews-list">
+                    {ratings[doc._id].reviews.map((r) => (
+                      <div key={r._id} className="review-item">
+                        <div className="review-item-top">
+                          <span className="review-author">{r.patient?.name || 'Anonymous'}</span>
+                          <Stars value={r.rating} />
+                        </div>
+                        {r.comment && <p className="review-comment">{r.comment}</p>}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -99,6 +184,14 @@ const DoctorList = () => {
 
       {selectedDoctor && (
         <BookAppointment doctor={selectedDoctor} onClose={() => setSelectedDoctor(null)} />
+      )}
+
+      {reviewDoctor && (
+        <ReviewModal
+          doctor={reviewDoctor}
+          onClose={() => setReviewDoctor(null)}
+          onSubmitted={() => refreshRatingFor(reviewDoctor)}
+        />
       )}
     </div>
   );

@@ -3,6 +3,7 @@ import API from '../services/api';
 
 const Dashboard = () => {
   const [appointments, setAppointments] = useState([]);
+  const [updatingId, setUpdatingId] = useState(null);
   const user = JSON.parse(localStorage.getItem('user') || '{}');
 
   useEffect(() => {
@@ -18,6 +19,20 @@ const Dashboard = () => {
     }
   };
 
+  const updateStatus = async (id, status) => {
+    setUpdatingId(id);
+    try {
+      await API.put(`/appointments/update-status/${id}`, { status });
+      setAppointments((prev) =>
+        prev.map((item) => (item._id === id ? { ...item, status } : item))
+      );
+    } catch (err) {
+      alert(err.response?.data?.message || 'Status update nahi ho paya');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   return (
     <div className="page">
       <h2 className="dashboard-welcome">Welcome, {user.name}</h2>
@@ -30,8 +45,12 @@ const Dashboard = () => {
           {appointments.map((item) => (
             <div key={item._id} className="appointment-card">
               <div className="apt-row">
-                <span className="label">Doctor/Patient</span>
-                <span className="value">{item.doctor?.name || item.patient?.name}</span>
+                <span className="label">{user.role === 'doctor' ? 'Patient' : 'Doctor'}</span>
+                <span className="value">
+                  {user.role === 'doctor'
+                    ? item.patient?.name
+                    : `Dr. ${item.doctor?.name}`}
+                </span>
               </div>
               <div className="apt-row">
                 <span className="label">Date</span>
@@ -47,6 +66,25 @@ const Dashboard = () => {
                   {item.status.toUpperCase()}
                 </span>
               </div>
+
+              {user.role === 'doctor' && item.status === 'pending' && (
+                <div className="apt-actions">
+                  <button
+                    className="apt-action-btn decline"
+                    disabled={updatingId === item._id}
+                    onClick={() => updateStatus(item._id, 'cancelled')}
+                  >
+                    Decline
+                  </button>
+                  <button
+                    className="apt-action-btn confirm"
+                    disabled={updatingId === item._id}
+                    onClick={() => updateStatus(item._id, 'confirmed')}
+                  >
+                    Confirm
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>

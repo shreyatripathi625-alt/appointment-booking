@@ -6,7 +6,9 @@ const doctorProfileSchema = new mongoose.Schema({
   experienceYears: { type: Number, required: true },
   fees: { type: Number, required: true },
   timeSlots: [{ type: String }], // e.g., ['10:00 AM', '11:00 AM', '02:00 PM']
-  about: { type: String }
+  about: { type: String },
+  registrationNumber: { type: String, default: '' },
+  isVerified: { type: Boolean, default: false },
 }, { timestamps: true });
 
 module.exports = mongoose.model('DoctorProfile', doctorProfileSchema);

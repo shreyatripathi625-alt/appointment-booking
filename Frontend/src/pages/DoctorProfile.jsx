@@ -12,6 +12,7 @@ const DoctorProfile = () => {
     experienceYears: '',
     fees: '',
     about: '',
+    registrationNumber: '',
   });
   const [timeSlots, setTimeSlots] = useState([]);
   const [saved, setSaved] = useState(false);
@@ -34,6 +35,7 @@ const DoctorProfile = () => {
           experienceYears: Number(form.experienceYears),
           fees: Number(form.fees),
           about: form.about,
+          registrationNumber: form.registrationNumber,
           timeSlots,
         },
         { headers: { Authorization: `Bearer ${token}` } }
@@ -60,6 +62,17 @@ const DoctorProfile = () => {
             placeholder="e.g. Cardiologist, Dentist"
             value={form.specialization}
             onChange={(e) => setForm({ ...form, specialization: e.target.value })}
+            required
+          />
+        </div>
+
+        <div className="field">
+          <label>Medical registration number</label>
+          <input
+            type="text"
+            placeholder="Your medical council registration number"
+            value={form.registrationNumber}
+            onChange={(e) => setForm({ ...form, registrationNumber: e.target.value })}
             required
           />
         </div>

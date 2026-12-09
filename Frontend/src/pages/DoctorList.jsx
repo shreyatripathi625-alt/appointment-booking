@@ -88,7 +88,7 @@ const DoctorList = () => {
         </svg>
         <h1>Find available doctors</h1>
         <p className="hero-sub">
-          Search by specialization, compare fees and experience, and book a slot with a verified doctor in under a minute.
+          Search by specialization, compare fees and experience, and book a slot in under a minute. Look for the Verified badge.
         </p>
       </div>
 
@@ -123,6 +123,7 @@ const DoctorList = () => {
                   <div>
                     <h3>Dr. {doc.user?.name}</h3>
                     <span className="specialization-tag">{doc.specialization}</span>
+                  {doc.isVerified && <span className="verified-badge">&#10003; Verified</span>}
                   </div>
                 </div>
                 <div className="doc-meta">

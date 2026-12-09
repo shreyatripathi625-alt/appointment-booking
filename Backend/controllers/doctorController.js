@@ -3,28 +3,38 @@ const DoctorProfile = require('../models/DoctorProfile');
 // 1. Doctor Profile Create / Update karna
 exports.createOrUpdateProfile = async (req, res) => {
   try {
-    const { specialization, experienceYears, fees, timeSlots, about } = req.body;
-    
+    const { specialization, experienceYears, fees, timeSlots, about, registrationNumber } = req.body;
+
+    const regNo = (registrationNumber || '').trim();
+    if (!regNo) {
+      return res.status(400).json({ message: 'Medical registration number is required' });
+    }
+
+    // Note: isVerified yahan body se kabhi nahi liya jaata, doctor khud verified nahi ban sakta.
     let profile = await DoctorProfile.findOne({ user: req.user.userId });
 
     if (profile) {
-      // Update
+      const update = { specialization, experienceYears, fees, timeSlots, about, registrationNumber: regNo };
+      // Registration number badla to verification dobara karni padegi
+      if (profile.registrationNumber !== regNo) {
+        update.isVerified = false;
+      }
       profile = await DoctorProfile.findOneAndUpdate(
         { user: req.user.userId },
-        { specialization, experienceYears, fees, timeSlots, about },
+        update,
         { new: true }
       );
       return res.json({ message: 'Profile updated successfully', profile });
     }
 
-    // Create New
     profile = new DoctorProfile({
       user: req.user.userId,
       specialization,
       experienceYears,
       fees,
       timeSlots,
-      about
+      about,
+      registrationNumber: regNo,
     });
 
     await profile.save();

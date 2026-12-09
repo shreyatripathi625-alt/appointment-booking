@@ -123,6 +123,33 @@ exports.updateAppointmentStatus = async (req, res) => {
     appointment.status = status;
     await appointment.save();
 
+    // Patient ko email (fail ho to bhi status update ho chuka hota hai)
+    const full = await Appointment.findById(appointment._id)
+      .populate('patient', 'name email')
+      .populate('doctor', 'name');
+
+    if (full?.patient?.email) {
+      const confirmed = status === 'confirmed';
+      sendEmail({
+        to: full.patient.email,
+        toName: full.patient.name,
+        subject: confirmed
+          ? 'Your appointment is confirmed - MediBook'
+          : 'Your appointment was declined - MediBook',
+        html: `
+          <h2>Hi ${full.patient.name},</h2>
+          <p>${confirmed
+            ? 'Good news! Your appointment has been confirmed.'
+            : 'Sorry, the doctor could not accept your appointment request. You can book another slot.'}</p>
+          <p><b>Doctor:</b> Dr. ${full.doctor?.name}<br/>
+          <b>Date:</b> ${full.date}<br/>
+          <b>Time:</b> ${full.timeSlot}<br/>
+          <b>Status:</b> ${confirmed ? 'Confirmed' : 'Declined'}</p>
+          <p>Thank you for using MediBook.</p>
+        `,
+      });
+    }
+
     res.json({ message: `Appointment ${status}`, appointment });
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message });

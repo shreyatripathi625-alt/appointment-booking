@@ -5,6 +5,7 @@ import Register from './pages/Register';
 import DoctorList from './pages/DoctorList';
 import Dashboard from './pages/Dashboard';
 import DoctorProfile from './pages/DoctorProfile';
+import AdminPanel from './pages/AdminPanel';
 
 function Navigation() {
   const token = localStorage.getItem('token');
@@ -31,6 +32,9 @@ function Navigation() {
             {user.role === 'doctor' && (
               <Link to="/doctor-profile" className="nav-link">My Profile</Link>
             )}
+            {user.role === 'admin' && (
+              <Link to="/admin" className="nav-link">Admin</Link>
+            )}
             <button onClick={handleLogout} className="btn-logout">Logout</button>
           </>
         ) : (
@@ -54,6 +58,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/doctor-profile" element={<DoctorProfile />} />
+        <Route path="/admin" element={<AdminPanel />} />
       </Routes>
     </Router>
   );

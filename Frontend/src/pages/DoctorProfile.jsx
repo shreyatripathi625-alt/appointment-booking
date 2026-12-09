@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import API from '../services/api';
+import { toast } from '../components/Toast';
 
 const PRESET_SLOTS = [
   '09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM',
@@ -41,9 +42,8 @@ const DoctorProfile = () => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setSaved(true);
-      alert('Profile saved successfully!');
     } catch (err) {
-      alert(err.response?.data?.message || 'Could not save profile');
+      toast.error(err.response?.data?.message || 'Could not save profile');
     }
   };
 

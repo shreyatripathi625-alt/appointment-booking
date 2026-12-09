@@ -6,6 +6,7 @@ import DoctorList from './pages/DoctorList';
 import Dashboard from './pages/Dashboard';
 import DoctorProfile from './pages/DoctorProfile';
 import AdminPanel from './pages/AdminPanel';
+import ToastHost from './components/Toast';
 
 function Navigation() {
   const token = localStorage.getItem('token');
@@ -52,6 +53,7 @@ function App() {
   return (
     <Router>
       <Navigation />
+      <ToastHost />
       <Routes>
         <Route path="/" element={<DoctorList />} />
         <Route path="/login" element={<Login />} />

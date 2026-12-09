@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import API from '../services/api';
+import { toast } from '../components/Toast';
 import BookAppointment from './BookAppointment';
 import ReviewModal from './ReviewModal';
 
@@ -43,7 +44,7 @@ const DoctorList = () => {
       setDoctors(data);
       fetchRatings(data);
     } catch (err) {
-      alert('Doctors load karne me error aaya');
+      toast.error('Could not load doctors');
     }
   };
 

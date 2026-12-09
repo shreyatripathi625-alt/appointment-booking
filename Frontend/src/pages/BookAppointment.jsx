@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import API from '../services/api';
+import { toast } from '../components/Toast';
 
 const BookAppointment = ({ doctor, onClose }) => {
   const [date, setDate] = useState('');
@@ -12,7 +13,7 @@ const BookAppointment = ({ doctor, onClose }) => {
 
   const handleBooking = async (e) => {
     e.preventDefault();
-    if (!selectedSlot) return alert('Please select a time slot!');
+    if (!selectedSlot) return toast.error('Please select a time slot');
 
     try {
       await API.post('/appointments/book', {
@@ -20,10 +21,10 @@ const BookAppointment = ({ doctor, onClose }) => {
         date,
         timeSlot: selectedSlot
       });
-      alert('Appointment booked successfully!');
+      toast.success('Appointment booked successfully');
       onClose();
     } catch (err) {
-      alert(err.response?.data?.message || 'Booking failed!');
+      toast.error(err.response?.data?.message || 'Booking failed');
     }
   };
 

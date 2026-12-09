@@ -1,16 +1,23 @@
 import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import API from '../services/api';
+import { toast } from '../components/Toast';
 
 const Register = () => {
   const [formData, setFormData] = useState({ name: '', email: '', password: '', role: 'patient' });
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
     try {
       await API.post('/auth/register', formData);
-      alert('Registration successful! Please login.');
+      navigate('/login');
     } catch (err) {
-      alert(err.response?.data?.message || 'Error registering');
+      toast.error(err.response?.data?.message || 'Could not create the account');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -68,11 +75,13 @@ const Register = () => {
               </button>
             </div>
           </div>
-          <button type="submit" className="btn-submit">Create account</button>
+          <button type="submit" className="btn-submit" disabled={loading}>
+            {loading ? 'Creating account...' : 'Create account'}
+          </button>
         </form>
 
         <p className="auth-switch">
-          Already have an account? <a href="/login">Log in</a>
+          Already have an account? <Link to="/login">Log in</Link>
         </p>
       </div>
     </div>

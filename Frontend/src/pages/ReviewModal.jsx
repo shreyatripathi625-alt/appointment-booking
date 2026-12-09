@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import API from '../services/api';
+import { toast } from '../components/Toast';
 
 const ReviewModal = ({ doctor, onClose, onSubmitted }) => {
   const [rating, setRating] = useState(5);
@@ -16,11 +17,11 @@ const ReviewModal = ({ doctor, onClose, onSubmitted }) => {
         rating,
         comment,
       });
-      alert('Review added successfully!');
+      toast.success('Review added successfully');
       onSubmitted();
       onClose();
     } catch (err) {
-      alert(err.response?.data?.message || 'Could not submit review. Please log in first.');
+      toast.error(err.response?.data?.message || 'Could not submit review. Please log in first.');
     } finally {
       setSubmitting(false);
     }

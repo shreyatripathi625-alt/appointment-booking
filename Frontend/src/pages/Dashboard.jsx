@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import API from '../services/api';
+import { toast } from '../components/Toast';
 
 const Dashboard = () => {
   const [appointments, setAppointments] = useState([]);
@@ -15,7 +16,7 @@ const Dashboard = () => {
       const { data } = await API.get('/appointments/my-appointments');
       setAppointments(data);
     } catch (err) {
-      alert('Appointments load karne me error आया');
+      toast.error('Could not load appointments');
     }
   };
 
@@ -27,7 +28,7 @@ const Dashboard = () => {
         prev.map((item) => (item._id === id ? { ...item, status } : item))
       );
     } catch (err) {
-      alert(err.response?.data?.message || 'Status update nahi ho paya');
+      toast.error(err.response?.data?.message || 'Could not update the status');
     } finally {
       setUpdatingId(null);
     }

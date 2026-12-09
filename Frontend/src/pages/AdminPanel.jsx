@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import API from '../services/api';
+import { toast } from '../components/Toast';
 
 const AdminPanel = () => {
   const user = JSON.parse(localStorage.getItem('user') || '{}');
@@ -12,7 +13,7 @@ const AdminPanel = () => {
       const { data } = await API.get('/admin/doctors');
       setDoctors(data);
     } catch (err) {
-      alert(err.response?.data?.message || 'Could not load doctors');
+      toast.error(err.response?.data?.message || 'Could not load doctors');
     } finally {
       setLoading(false);
     }
@@ -34,7 +35,7 @@ const AdminPanel = () => {
         prev.map((d) => (d._id === doc._id ? { ...d, isVerified: !d.isVerified } : d))
       );
     } catch (err) {
-      alert(err.response?.data?.message || 'Could not update doctor');
+      toast.error(err.response?.data?.message || 'Could not update doctor');
     } finally {
       setBusyId(null);
     }
